@@ -5,8 +5,7 @@ using UnityEngine.UI;
 namespace HSUIKit
 {
     // Keeps a graphic's colour following the theme: the function is re-applied on every theme switch.
-    // Colours set once at build time otherwise stayed in the old theme until the game restarted (measured
-    // 2026-10-11: 128 stale graphics in 8 windows after a Glass Dark -> Candy Light switch).
+    // Colours set once at build time otherwise stay in the old theme until the game restarts.
     //   KitThemeColor.Bind(listBg, () => Theme.ListBg);       explicit
     //   Kit.MakeText / Kit.Image bind automatically when given a theme colour (any alpha) - see AutoBind.
     // One static registry (not an event subscription per graphic): rows that a list activates and deactivates
