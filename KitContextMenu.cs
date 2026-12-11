@@ -134,6 +134,7 @@ namespace HSUIKit
             row.sizeDelta = new Vector2(-2f * Pad, ItemH);
             row.anchoredPosition = new Vector2(0f, -y);
             Image hover = row.gameObject.AddComponent<Image>();
+            row.gameObject.AddComponent<KitPixelSnap>();
             Kit.SetSprite(hover, Sprites.Rounded(Mathf.Max(0, Theme.RadiusSmall - 2)));
             Color hoverColor = e.Danger ? Theme.Error : Theme.Accent;
             hover.color = Kit.Alpha(hoverColor, 0f);

@@ -24,6 +24,13 @@ namespace HSUIKit
 
         public static KitModal Show(string title, string message, string[] buttons, IntHandler onResult, bool danger = false)
         {
+            return Show(title, message, null, buttons, onResult, danger, Width);
+        }
+
+        /// <summary>A modal with a custom area between the message and the buttons, filled by <paramref name="build"/>,
+        /// and its own width. The last button is the primary one (red when <paramref name="danger"/>).</summary>
+        public static KitModal Show(string title, string message, ContentHandler build, string[] buttons, IntHandler onResult, bool danger, float width)
+        {
             Kit.Ensure();
             KitPopup.CloseAll();
             KitTooltip.HideNow();
@@ -40,7 +47,7 @@ namespace HSUIKit
             m._backdropGroup.alpha = 0f;
 
             m._card = Kit.Rect(root, "Card");
-            Kit.Anchor(m._card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(Width, 0f));
+            Kit.Anchor(m._card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(width > 0f ? width : Width, 0f));
             m._cardGroup = m._card.gameObject.AddComponent<CanvasGroup>();
             m._cardGroup.alpha = 0f;
             VerticalLayoutGroup v = m._card.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -64,6 +71,16 @@ namespace HSUIKit
 
             KitText.Create(m._card, title, TextRole.Header);
             if (!string.IsNullOrEmpty(message)) KitText.Create(m._card, message, TextRole.Dim);
+            if (build != null)
+            {
+                RectTransform body = Kit.Rect(m._card, "Body");
+                VerticalLayoutGroup bv = body.gameObject.AddComponent<VerticalLayoutGroup>();
+                bv.spacing = 8f;
+                bv.childForceExpandWidth = true;
+                bv.childForceExpandHeight = false;
+                try { build(body); }
+                catch (System.Exception ex) { Log.Write("KitModal content builder threw: " + ex); }
+            }
             KitLayout.Space(m._card, 6f);
 
             RectTransform row = KitLayout.Row(m._card, 8f, TextAnchor.MiddleRight);

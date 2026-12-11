@@ -198,6 +198,7 @@ namespace HSUIKit
                 tag.sizeDelta = new Vector2(22f, 0f);
                 tag.anchoredPosition = Vector2.zero;
                 f._tags[i] = tag.gameObject.AddComponent<Image>();
+                tag.gameObject.AddComponent<KitPixelSnap>();
                 f._tagTexts[i] = Kit.MakeText(tag, "Axis", axisNames[i], Theme.SmallSize, Color.white, TextAnchor.MiddleCenter);
                 f._tagTexts[i].fontStyle = FontStyle.Bold;
                 Kit.Fill(f._tagTexts[i].rectTransform);
@@ -264,6 +265,7 @@ namespace HSUIKit
             s.OnChanged = onChanged;
             s._selected = Mathf.Clamp(selected, 0, options.Length - 1);
             s._track = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             s._track.raycastTarget = false;
             HorizontalLayoutGroup h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.padding = new RectOffset(3, 3, 3, 3);

@@ -152,6 +152,7 @@ namespace HSUIKit
             f._value = value;
             f.OnChanged = onChanged;
             f._box = box.gameObject.AddComponent<Image>();
+            box.gameObject.AddComponent<KitPixelSnap>();
             f._box.raycastTarget = true;
             f._keyText = Kit.MakeText(box, "Keys", "", Theme.FontSize, Theme.Text, TextAnchor.MiddleCenter);
             Kit.Fill(f._keyText.rectTransform, 8f, 0f, 8f, 0f);

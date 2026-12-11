@@ -8,6 +8,7 @@ namespace HSUIKit
     public delegate void IntHandler(int value);
     public delegate void FloatHandler(float value);
     public delegate void StringHandler(string value);
+    public delegate void ContentHandler(UnityEngine.RectTransform body);   // fills a dialog's custom area
 
     // Receives the EASED progress (0..1, may overshoot for Back/Elastic eases).
     public delegate void TweenSetter(float t);

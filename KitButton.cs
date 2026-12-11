@@ -71,6 +71,7 @@ namespace HSUIKit
             b.OnClick = onClick;
             b._group = rt.gameObject.AddComponent<CanvasGroup>();
             b._bg = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             b._bg.raycastTarget = true;
 
             HorizontalLayoutGroup h = b._row = rt.gameObject.AddComponent<HorizontalLayoutGroup>();

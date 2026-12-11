@@ -29,6 +29,7 @@ namespace HSUIKit
             Kit.Layout(rt.gameObject, -1f, 34f);
 
             Image bg = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             bg.raycastTarget = true;
 
             Text text = Kit.MakeText(rt, "Text", "", Theme.FontSize, Theme.Text, TextAnchor.MiddleLeft);

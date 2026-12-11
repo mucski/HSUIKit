@@ -67,6 +67,7 @@ namespace HSUIKit
             d._selected = Mathf.Clamp(selected, 0, Mathf.Max(0, options.Count - 1));
 
             d._bg = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             d._bg.raycastTarget = true;
             d._label = Kit.MakeText(rt, "Label", d.SelectedText, Theme.FontSize, Theme.Text, TextAnchor.MiddleLeft);
             Kit.Fill(d._label.rectTransform, 14f, 0f, 36f, 0f);

@@ -23,6 +23,8 @@ namespace HSUIKit
         private Text _title, _subtitle;
         private CanvasGroup _imageGroup;
         private Rect _baseUv = new Rect(0f, 0f, 1f, 1f);
+        private Rect _srcUv = new Rect(0f, 0f, 1f, 1f);   // the image's own UV window before cropping
+        private float _srcW = 1f, _srcH = 1f;
         private float _zoom = 1f;
         private bool _hover, _down, _selected, _hasImage;
         private float _captionH;
@@ -149,6 +151,7 @@ namespace HSUIKit
             KitRoundedImage img = rt.gameObject.AddComponent<KitRoundedImage>();
             img.color = color;
             img.raycastTarget = false;
+            rt.gameObject.AddComponent<KitPixelSnap>();
             return img;
         }
 
@@ -195,6 +198,8 @@ namespace HSUIKit
             if (_title != null) _title.rectTransform.sizeDelta = new Vector2(imageSize.x - 20f, _title.rectTransform.sizeDelta.y);
             if (_subtitle != null) _subtitle.rectTransform.sizeDelta = new Vector2(imageSize.x - 20f, _subtitle.rectTransform.sizeDelta.y);
             FitTitle();
+            // The size-change re-crop ran when Rect changed, before the frame got its new height.
+            if (_hasImage) { Crop(); ApplyZoom(); }
         }
 
         private void FitTitle()
@@ -229,13 +234,14 @@ namespace HSUIKit
             if (sprite == null) { SetImage((Texture)null, fadeIn); return; }
             Rect tr = sprite.textureRect;
             Texture tex = sprite.texture;
-            _baseUv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            _srcUv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
             ApplyImage(tex, tr.width, tr.height, fadeIn);
         }
 
         public void SetImage(Texture tex, bool fadeIn)
         {
-            _baseUv = new Rect(0f, 0f, 1f, 1f);
+            _srcUv = new Rect(0f, 0f, 1f, 1f);
+            _baseUv = _srcUv;
             if (tex == null)
             {
                 _hasImage = false;
@@ -248,10 +254,28 @@ namespace HSUIKit
 
         private void ApplyImage(Texture tex, float texW, float texH, bool fadeIn)
         {
-            // Cover-crop: shrink the UV window along the axis the texture has "extra" of.
-            float frameAspect = _frame.rect.width > 0f ? _frame.rect.width / _frame.rect.height : Rect.sizeDelta.x / Mathf.Max(1f, _frame.sizeDelta.y);
-            float texAspect = texW / Mathf.Max(1f, texH);
-            Rect uv = _baseUv;
+            _srcW = texW; _srcH = texH;
+            Crop();
+            _image.texture = tex;
+            _image.enabled = true;
+            _hasImage = true;
+            ApplyImageTail(fadeIn);
+        }
+
+        // An image set before the button was laid out was cropped for a guessed size: crop again for the real one.
+        private void OnRectTransformDimensionsChange()
+        {
+            if (!_hasImage || _frame == null || _image == null || _frame.rect.width <= 0f || _frame.rect.height <= 0f) return;
+            Crop();
+            ApplyZoom();
+        }
+
+        // Cover-crop: shrink the UV window along the axis the texture has "extra" of.
+        private void Crop()
+        {
+            float frameAspect = _frame.rect.width > 0f && _frame.rect.height > 0f ? _frame.rect.width / _frame.rect.height : Rect.sizeDelta.x / Mathf.Max(1f, _frame.sizeDelta.y);
+            float texAspect = _srcW / Mathf.Max(1f, _srcH);
+            Rect uv = _srcUv;
             if (texAspect > frameAspect)
             {
                 float w = uv.width * (frameAspect / texAspect);
@@ -265,9 +289,10 @@ namespace HSUIKit
                 uv.height = h;
             }
             _baseUv = uv;
-            _image.texture = tex;
-            _image.enabled = true;
-            _hasImage = true;
+        }
+
+        private void ApplyImageTail(bool fadeIn)
+        {
             _placeholder.color = Kit.Alpha(Theme.SurfaceActive, 0f);
             ApplyZoom();
             if (fadeIn)

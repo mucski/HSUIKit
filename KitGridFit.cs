@@ -15,15 +15,20 @@ namespace HSUIKit
         private RectTransform _rt;
         private float _lastWidth = -1f;
         private int _lastCount = -1;
+        private Transform _lastFirst, _lastLast;
 
         private void LateUpdate()
         {
             if (_grid == null) { _grid = GetComponent<GridLayoutGroup>(); _rt = (RectTransform)transform; }
             float width = _rt.rect.width;
             int count = transform.childCount;
-            if (width == _lastWidth && count == _lastCount) return;
+            // Edge children too: a list rebuilt with the same number of items has new, unfitted children.
+            Transform first = count > 0 ? transform.GetChild(0) : null, last = count > 0 ? transform.GetChild(count - 1) : null;
+            if (width == _lastWidth && count == _lastCount && ReferenceEquals(first, _lastFirst) && ReferenceEquals(last, _lastLast)) return;
             _lastWidth = width;
             _lastCount = count;
+            _lastFirst = first;
+            _lastLast = last;
             Fit(width, count);
         }
 

@@ -73,6 +73,7 @@ namespace HSUIKit
             RectTransform box = Kit.Rect(rt, "Box");
             Kit.Fill(box, 0f, 0f, 0f, top);
             l._bg = box.gameObject.AddComponent<Image>();
+            box.gameObject.AddComponent<KitPixelSnap>();
             l._bg.raycastTarget = false;
             l._scroll = KitScroll.Create(box, 0, 0, 0f, true, false);
             l._outline = Kit.Image(box, "Outline", null, Color.clear);
@@ -231,6 +232,7 @@ namespace HSUIKit
             r._owner = owner;
             r._item = -1;
             r._hover = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             r._hover.raycastTarget = true;
             r._bar = Kit.Image(rt, "Bar", Sprites.Pill(4f), Color.clear);
             Kit.Anchor(r._bar.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(4f, 16f));

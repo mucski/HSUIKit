@@ -331,6 +331,17 @@ namespace HSUIKit
             });
         }
 
+        // White whose alpha ramps across [t0, t1] of the width (rising 0 -> 1, or falling 1 -> 0) and
+        // holds flat outside it, rounded. Stacked tinted ramps make 2- and 3-stop gradient tracks.
+        internal static Sprite Ramp(int w, int h, int r, float t0, float t1, bool rising)
+        {
+            return Build("ramp" + w + "x" + h + "_" + r + "_" + t0 + "_" + t1 + (rising ? "u" : "d"), w, h, false, 0, delegate(float x, float y)
+            {
+                float t = Mathf.Clamp01((x / w - t0) / Mathf.Max(0.0001f, t1 - t0));
+                return new Color(1f, 1f, 1f, (rising ? t : 1f - t) * Mask(x, y, w, h, r));
+            });
+        }
+
         // White with alpha 1 at bottom -> 0 at top, rounded. Tint black for the value layer.
         public static Sprite FadeUp(int w, int h, int r)
         {

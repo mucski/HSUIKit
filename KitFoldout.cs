@@ -27,6 +27,7 @@ namespace HSUIKit
             KitFoldout f = rt.gameObject.AddComponent<KitFoldout>();
             f._open = open;
             f._bg = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             f._bg.raycastTarget = false;
             VerticalLayoutGroup v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
             v.childForceExpandWidth = true;
@@ -48,7 +49,7 @@ namespace HSUIKit
             hc.OnClick = delegate { f.SetOpen(!f._open, true); };
 
             RectTransform body = Kit.Rect(rt, "Body");
-            body.gameObject.AddComponent<RectMask2D>();
+            Kit.AddClip(body.gameObject);
             f._bodyLayout = body.gameObject.AddComponent<LayoutElement>();
 
             RectTransform content = Kit.Rect(body, "Content");

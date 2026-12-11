@@ -27,6 +27,53 @@ namespace HSUIKit
         public static float ScaleFactor { get { return _canvas != null ? _canvas.scaleFactor : 1f; } }
         public static Canvas Canvas { get { Ensure(); return _canvas; } }
 
+        // True on the Unity 6 port (StudioNEO Modern). Its UI draws text and clipped edges differently from 5.3
+        // (measured on 6000.3); KitTextSnap and AddClip use it to put things back where 5.3 draws them. Always
+        // false on Unity 5.x, where nothing changes.
+        public static readonly bool Unity6 = UnityMajor() >= 6000;
+
+        private static int UnityMajor()
+        {
+            string v = Application.unityVersion;
+            int dot = v.IndexOf('.');
+            int major;
+            return dot > 0 && int.TryParse(v.Substring(0, dot), out major) ? major : 0;
+        }
+
+        // Adds a RectMask2D (the kit's clip for scroll views, foldouts and bars). On Unity 6 the clip is grown by
+        // half a pixel: its masks fade the last pixel row inside the edge to half strength, so a 1 px border
+        // lying along a clip edge looked cut off. Half a pixel more puts the cut back on pixel centres like 5.3
+        // (row inside fully drawn, row outside not drawn).
+        public static RectMask2D AddClip(GameObject go)
+        {
+            RectMask2D m = go.GetComponent<RectMask2D>();
+            if (m == null) m = go.AddComponent<RectMask2D>();
+            if (Unity6) PadClip(m);
+            return m;
+        }
+
+        private static PropertyInfo _clipPadding;
+        private static bool _clipPaddingLooked;
+
+        private static void PadClip(RectMask2D m)
+        {
+            if (!_clipPaddingLooked)
+            {
+                _clipPaddingLooked = true;
+                _clipPadding = typeof(RectMask2D).GetProperty("padding", BindingFlags.Public | BindingFlags.Instance);   // not in 5.3
+                if (object.ReferenceEquals(_clipPadding, null) || _clipPadding.PropertyType != typeof(Vector4))
+                {
+                    _clipPadding = null;
+                    Log.Write("Kit.AddClip: RectMask2D.padding not found, clip edges left as they are.");
+                }
+            }
+            if (object.ReferenceEquals(_clipPadding, null)) return;
+            float s = ScaleFactor > 0.0001f ? ScaleFactor : 1f;
+            float e = -0.5f / s;   // negative padding grows the clip
+            try { _clipPadding.SetValue(m, new Vector4(e, e, e, e), null); }
+            catch (Exception ex) { Log.Write("Kit.AddClip: setting padding threw: " + ex.Message); _clipPadding = null; }
+        }
+
         public static void Ensure()
         {
             if (_root != null) return;
@@ -184,6 +231,7 @@ namespace HSUIKit
             img.color = color;
             img.raycastTarget = raycast;
             KitThemeColor.AutoBind(img, color);   // a theme colour keeps following the theme
+            rt.gameObject.AddComponent<KitPixelSnap>();   // keeps edges on whole pixels (no 1 px gaps)
             return img;
         }
 

@@ -273,6 +273,7 @@ namespace HSUIKit
         // Follow the handle (top centre + 8 px), on whole pixels so the bubble and its text stay crisp.
         private void LateUpdate()
         {
+            SnapTrack();
             if (_bubble == null || !_bubble.gameObject.activeSelf) return;
             Vector3[] c = Corners;
             _handle.GetWorldCorners(c);
@@ -285,6 +286,24 @@ namespace HSUIKit
         }
 
         private static readonly Vector3[] Corners = new Vector3[4];
+
+        // The track is a thin bar centred in its row; a row on a half pixel (under a label of fractional height)
+        // put its edges between pixels, so it drew thinner or blurred than its neighbours. Its height and its
+        // bottom edge are kept on whole screen pixels.
+        private void SnapTrack()
+        {
+            if (_track == null) return;
+            float s = Kit.ScaleFactor > 0.0001f ? Kit.ScaleFactor : 1f;
+            float h = Mathf.Max(1f, Mathf.Round(TrackH * s)) / s;
+            if (Mathf.Abs(_track.sizeDelta.y - h) > 0.001f) _track.sizeDelta = new Vector2(_track.sizeDelta.x, h);
+            // Measured from the track's natural place (offset 0), so the nudge never exceeds half a pixel and
+            // doesn't build up while a list scrolls.
+            Vector3[] c = Corners;
+            _track.GetWorldCorners(c);
+            float natural = c[0].y - _track.anchoredPosition.y * s;
+            float y = (Mathf.Round(natural) - natural) / s;
+            if (Mathf.Abs(_track.anchoredPosition.y - y) > 0.001f) _track.anchoredPosition = new Vector2(_track.anchoredPosition.x, y);
+        }
 
         protected override void OnDisable()
         {

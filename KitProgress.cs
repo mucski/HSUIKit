@@ -37,9 +37,10 @@ namespace HSUIKit
             KitProgress p = rt.gameObject.AddComponent<KitProgress>();
             p._height = height;
             p._track = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             p._track.raycastTarget = false;
             p._trackRt = rt;
-            rt.gameObject.AddComponent<RectMask2D>();
+            Kit.AddClip(rt.gameObject);
 
             p._fill = Kit.Image(rt, "Fill", null, Color.clear);
             p._fillRt = p._fill.rectTransform;

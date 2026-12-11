@@ -241,6 +241,7 @@ namespace HSUIKit
             float scale = Rect.lossyScale.x;
             if (p == _snappedPos && size == _snappedSize && scale == _snappedScale) return;
             if (transform.localScale != Vector3.one) return;   // mid open/close animation: snapping each frame wobbled the window
+            if (size != _snappedSize || scale != _snappedScale) KitPixelSnap.Resnap(transform);   // children re-flowed: moved ones keep old meshes otherwise
             if (scale > 0.0001f)
             {
                 Vector2 min = Rect.rect.min;

@@ -13,7 +13,7 @@ namespace HSUIKit
 {
     public static class KitVersion
     {
-        internal const string Text = "1.3.0";
+        internal const string Text = "1.8.1";
 
         /// <summary>The installed kit's version, read at runtime (a plugin can compare it with the one it needs).</summary>
         public static readonly System.Version Current = new System.Version(Text);

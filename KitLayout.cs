@@ -55,6 +55,7 @@ namespace HSUIKit
             RectTransform rt = Kit.Rect(parent, "Card");
             KitCard c = rt.gameObject.AddComponent<KitCard>();
             c._bg = rt.gameObject.AddComponent<Image>();
+            rt.gameObject.AddComponent<KitPixelSnap>();
             c._bg.raycastTarget = false;
             VerticalLayoutGroup v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
             v.padding = new RectOffset(padding, padding, padding, padding);
